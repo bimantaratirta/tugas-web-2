@@ -40,7 +40,7 @@ Pembagian "master vs operasional":
 | CRUD barang, kategori, supplier | ✓ | – |
 | Import barang (CSV) | ✓ | – |
 | CRUD barang masuk / barang keluar | – | ✓ |
-| Lihat + cari stok barang | ✓ (read) | ✓ |
+| Lihat + cari stok barang | ✓ (via list barang) | ✓ (halaman stok sendiri) |
 | Laporan stok | ✓ | ✓ |
 | Laporan barang masuk/keluar | ✓ | ✓ |
 | Activity log | ✓ | – |
@@ -55,7 +55,8 @@ Database: `erp_gudang`. Semua FK pakai constraint sungguhan.
 
 ```
 users          id, nama, email UNIQUE, password_hash, role ENUM('admin','gudang'),
-               is_verified TINYINT, is_active TINYINT, created_at, updated_at
+               is_verified TINYINT, is_active TINYINT, failed_attempts INT,
+               locked_until DATETIME NULL, created_at, updated_at
 otp_codes      id, user_id FK→users, code_hash, purpose ENUM('register','login','reset'),
                expires_at, used_at NULL, created_at
 kategori       id, nama, deskripsi, created_at
@@ -96,8 +97,9 @@ dibedakan kolom `purpose`. Kode disimpan sebagai hash, bukan plaintext.
   baru → semua OTP reset user itu ditandai terpakai.
 - **Aturan OTP**: 6 digit, expired 10 menit, sekali pakai, resend cooldown
   60 detik, disimpan sebagai hash.
-- **Anti brute-force**: 5 kali gagal login → tunggu 15 menit (dicatat per
-  email di database/session).
+- **Anti brute-force**: 5 kali gagal login → akun terkunci 15 menit. Dicatat
+  di kolom `failed_attempts` + `locked_until` pada tabel `users`; reset ke 0
+  saat login berhasil.
 - **Captcha**: gambar buatan sendiri dengan PHP GD (string acak terdistorsi,
   jawaban di session, regenerate tiap dipakai).
 - **Email**: PHPMailer + Gmail SMTP (App Password), kredensial di
@@ -170,8 +172,12 @@ tidak pernah menampilkan stack trace/SQL error mentah.
 
 ## 10. Pengujian & verifikasi
 
-- `database.sql` berisi schema + seeder: 1 admin (`admin@…`), 1 pengelola
-  gudang, ±10 kategori, ±8 supplier, ±30 barang, transaksi contoh 2 bulan.
+- `database.sql` berisi schema + seeder: 1 admin, 1 pengelola gudang, ±10
+  kategori, ±8 supplier, ±30 barang, transaksi contoh 2 bulan. **Penting:**
+  karena login memakai OTP 2FA via email sungguhan, akun demo harus memakai
+  alamat email asli yang inbox-nya bisa kamu buka saat presentasi (mis.
+  `198cad@gmail.com` untuk admin + satu alamat lagi/alias `+gudang` untuk
+  pengelola gudang).
 - Checklist uji manual per indikator rubrik (login penuh dengan OTP asli,
   CRUD tiap modul, find, import file valid & rusak, report + cetak + CSV,
   akses silang role → 403) dijalankan via browser sebelum dinyatakan selesai.
