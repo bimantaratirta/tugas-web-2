@@ -15,8 +15,9 @@ function csrf_field(): string
 
 function csrf_verify(): void
 {
+    $token = $_SESSION['csrf_token'] ?? '';
     $sent = $_POST['csrf_token'] ?? '';
-    if (!hash_equals($_SESSION['csrf_token'] ?? '', $sent)) {
+    if ($token === '' || !hash_equals($token, $sent)) {
         http_response_code(400);
         exit('Token keamanan tidak valid. Muat ulang halaman lalu coba lagi.');
     }
