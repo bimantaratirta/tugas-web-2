@@ -63,3 +63,9 @@ function stok_badge(int $stok, int $min): string
     if ($stok <= $min) return '<span class="badge badge-amber">Menipis</span>';
     return '<span class="badge badge-green">Aman</span>';
 }
+
+function csv_cell($v): string
+{
+    $s = (string) $v;
+    return (isset($s[0]) && strpos('=+-@', $s[0]) !== false) ? "'" . $s : $s;
+}

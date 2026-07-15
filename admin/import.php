@@ -47,13 +47,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('admin/import.php');
         }
         db()->beginTransaction();
-        $stmt = db()->prepare('INSERT INTO barang (kode_barang, nama, kategori_id, satuan, harga, stok, stok_minimum)
-                               VALUES (?, ?, ?, ?, ?, ?, ?)');
-        foreach ($valid as $d) {
-            $stmt->execute([$d['kode_barang'], $d['nama'], $d['kategori_id'], $d['satuan'],
-                            $d['harga'], $d['stok'], $d['stok_minimum']]);
+        try {
+            $stmt = db()->prepare('INSERT INTO barang (kode_barang, nama, kategori_id, satuan, harga, stok, stok_minimum)
+                                   VALUES (?, ?, ?, ?, ?, ?, ?)');
+            foreach ($valid as $d) {
+                $stmt->execute([$d['kode_barang'], $d['nama'], $d['kategori_id'], $d['satuan'],
+                                $d['harga'], $d['stok'], $d['stok_minimum']]);
+            }
+            db()->commit();
+        } catch (Throwable $ex) {
+            db()->rollBack();
+            flash_set('error', 'Import gagal: terjadi kesalahan sistem.');
+            redirect('admin/import.php');
         }
-        db()->commit();
         unset($_SESSION['import_rows']);
         log_activity(current_user()['id'], 'import-barang', count($valid) . ' barang dari CSV');
         flash_set('success', count($valid) . ' barang berhasil diimport.');

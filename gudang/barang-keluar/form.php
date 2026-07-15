@@ -60,6 +60,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (RuntimeException $ex) {
             db()->rollBack();
             $errors['jumlah'] = $ex->getMessage();
+        } catch (Throwable $ex) {
+            db()->rollBack();
+            $errors['jumlah'] = 'Terjadi kesalahan sistem. Coba lagi.';
         }
     }
 }

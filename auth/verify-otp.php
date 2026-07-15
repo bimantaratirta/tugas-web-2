@@ -21,6 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             [$ok, $err] = send_otp_email($flow['email'], '', $code, $labels[$flow['purpose']]);
             flash_set($ok ? 'success' : 'error', $ok ? 'Kode OTP baru telah dikirim.' : $err);
         }
+        $_SESSION['otp_flow']['attempts'] = 0;
         redirect('auth/verify-otp.php');
     }
 
@@ -28,6 +29,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!preg_match('/^\d{6}$/', $code)) {
         $errors['kode'] = 'Masukkan 6 digit kode OTP.';
     } elseif (!otp_verify($flow['user_id'], $flow['purpose'], $code)) {
+        $_SESSION['otp_flow']['attempts'] = ($_SESSION['otp_flow']['attempts'] ?? 0) + 1;
+        if ($_SESSION['otp_flow']['attempts'] >= 5) {
+            unset($_SESSION['otp_flow']);
+            flash_set('error', 'Terlalu banyak percobaan OTP salah. Silakan mulai ulang.');
+            redirect('auth/login.php');
+        }
         $errors['kode'] = 'Kode OTP salah atau sudah kedaluwarsa.';
     } else {
         unset($_SESSION['otp_flow']);
@@ -40,7 +47,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($flow['purpose'] === 'login') {
             $stmt = db()->prepare('SELECT * FROM users WHERE id = ?');
             $stmt->execute([$flow['user_id']]);
-            login_user($stmt->fetch());
+            $user = $stmt->fetch();
+            if (!$user || (int) $user['is_active'] === 0) {
+                unset($_SESSION['otp_flow']);
+                flash_set('error', 'Akun tidak aktif atau tidak ditemukan.');
+                redirect('auth/login.php');
+            }
+            login_user($user);
             log_activity($flow['user_id'], 'login', 'Login berhasil (2FA OTP)');
             redirect('index.php');
         }

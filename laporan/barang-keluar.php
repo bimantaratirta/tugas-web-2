@@ -22,8 +22,8 @@ if (($_GET['export'] ?? '') === 'csv') {
     $out = fopen('php://output', 'w');
     fputcsv($out, ['Kode Transaksi', 'Tanggal', 'Kode Barang', 'Barang', 'Satuan', 'Tujuan', 'Petugas', 'Jumlah'], ',', '"', '\\');
     foreach ($rows as $r) {
-        fputcsv($out, [$r['kode_transaksi'], $r['tanggal'], $r['kode_barang'], $r['barang'], $r['satuan'],
-                       $r['tujuan'], $r['petugas'], $r['jumlah']], ',', '"', '\\');
+        fputcsv($out, [csv_cell($r['kode_transaksi']), csv_cell($r['tanggal']), csv_cell($r['kode_barang']), csv_cell($r['barang']), csv_cell($r['satuan']),
+                       csv_cell($r['tujuan']), csv_cell($r['petugas']), csv_cell($r['jumlah'])], ',', '"', '\\');
     }
     fclose($out);
     exit;
