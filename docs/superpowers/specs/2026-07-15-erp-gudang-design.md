@@ -36,7 +36,7 @@ Pembagian "master vs operasional":
 | Fitur | Admin | Pengelola Gudang |
 |-------|:-----:|:----------------:|
 | Dashboard (versi masing-masing) | ✓ | ✓ |
-| Kelola user + ubah role/status | ✓ | – |
+| CRUD user + ubah role/status | ✓ | – |
 | CRUD barang, kategori, supplier | ✓ | – |
 | Import barang (CSV) | ✓ | – |
 | CRUD barang masuk / barang keluar | – | ✓ |
@@ -48,6 +48,12 @@ Pembagian "master vs operasional":
 Penegakan di kode: setiap halaman diawali `require_login()` dan
 `require_role('admin')` / `require_role('gudang')` dari `includes/auth.php`.
 Akses role yang salah → halaman 403. Menu sidebar dirender sesuai role.
+
+Kelola user (admin): admin dapat **membuat user baru langsung terverifikasi**
+(pilih role, tanpa OTP — jadi "Create Account" terdemokan dua arah: register
+publik ber-OTP dan pembuatan oleh admin), mengubah role/status, dan menghapus.
+User yang sudah tercatat di transaksi tidak bisa dihapus (pesan: nonaktifkan
+saja). User `is_active=0` ditolak saat login dengan pesan yang jelas.
 
 ## 4. Skema database (8 tabel)
 
@@ -73,13 +79,22 @@ activity_log   id, user_id FK→users, aksi, detail, created_at
 
 Aturan stok (selalu dalam `BEGIN TRANSACTION … COMMIT`):
 
-- Tambah barang masuk → `stok += jumlah`. Tambah barang keluar → cek stok
-  cukup, lalu `stok -= jumlah`; kalau kurang, tolak dengan pesan error.
-- Edit transaksi → stok dikoreksi sebesar selisihnya (delta).
+- Tambah barang masuk → `stok += jumlah`.
+- Pengurangan stok (barang keluar, atau koreksi lain yang menurunkan stok)
+  memakai satu UPDATE atomik — bukan pola "SELECT dulu baru UPDATE" yang
+  rawan race condition:
+  `UPDATE barang SET stok = stok - :jumlah WHERE id = :id AND stok >= :jumlah`
+  → jika baris yang berubah = 0, berarti stok tidak cukup → rollback + pesan
+  error. Pengecekan dan pengurangan terjadi dalam satu operasi di database.
+- Edit transaksi → stok dikoreksi sebesar selisihnya (delta), dengan guard
+  atomik yang sama bila delta menurunkan stok.
 - Hapus transaksi → efek stoknya dibalik. Hapus barang keluar mengembalikan
   stok; hapus barang masuk menurunkan stok (ditolak jika membuat stok negatif).
-- Master data yang masih dipakai transaksi tidak boleh dihapus (cek dulu,
-  tampilkan pesan yang jelas — bukan error SQL mentah).
+- Data yang masih dirujuk tidak boleh dihapus: kategori/supplier yang dipakai
+  barang/transaksi, barang yang punya transaksi, user yang tercatat di
+  transaksi — semua dicek dulu dan ditolak dengan pesan yang jelas, bukan
+  error SQL mentah. Khusus `activity_log.user_id` memakai `ON DELETE SET
+  NULL` supaya jejak audit tetap utuh walau user-nya dihapus.
 
 `otp_codes` satu tabel untuk tiga alur (register, login 2FA, reset password),
 dibedakan kolom `purpose`. Kode disimpan sebagai hash, bukan plaintext.
@@ -89,21 +104,28 @@ dibedakan kolom `purpose`. Kode disimpan sebagai hash, bukan plaintext.
 - **Register** (publik): nama + email + password + konfirmasi + captcha →
   user tersimpan `is_verified=0`, role default `gudang` → OTP 6 digit dikirim
   ke email → halaman verifikasi → benar & belum expired → `is_verified=1` →
-  arahkan ke login.
+  arahkan ke login. Jika email sudah terdaftar tapi **belum terverifikasi**,
+  daftar ulang tidak error UNIQUE — data user diperbarui dan OTP dikirim
+  ulang.
 - **Login**: email + password + captcha → cocok → OTP 2FA dikirim ke email →
   verifikasi → session dibuat (`user_id`, `role`) → redirect ke dashboard
   sesuai role.
 - **Lupa password**: masukkan email → OTP dikirim → verifikasi → form password
   baru → semua OTP reset user itu ditandai terpakai.
 - **Aturan OTP**: 6 digit, expired 10 menit, sekali pakai, resend cooldown
-  60 detik, disimpan sebagai hash.
+  60 detik, disimpan sebagai hash. Expiry dihitung **dan** dibandingkan di
+  PHP (timezone `Asia/Jakarta` di-set satu kali di `config.php`) — tidak
+  membandingkan jam PHP dengan jam MySQL, supaya tidak ada bug selisih zona
+  waktu.
 - **Anti brute-force**: 5 kali gagal login → akun terkunci 15 menit. Dicatat
   di kolom `failed_attempts` + `locked_until` pada tabel `users`; reset ke 0
   saat login berhasil.
 - **Captcha**: gambar buatan sendiri dengan PHP GD (string acak terdistorsi,
   jawaban di session, regenerate tiap dipakai).
 - **Email**: PHPMailer + Gmail SMTP (App Password), kredensial di
-  `config/config.php` yang di-gitignore; ada `config.example.php`.
+  `config/config.php` yang di-gitignore; ada `config.example.php`. PHPMailer
+  di-vendor manual (salin 3 file class-nya ke `includes/phpmailer/`, di-require
+  langsung) — **tanpa Composer**, konsisten dengan prinsip tanpa black box.
 - **Keamanan dasar**: `password_hash()`/`password_verify()` (bcrypt), PDO
   prepared statements di semua query, token CSRF di semua form POST,
   `session_regenerate_id()` setelah login, output di-escape dengan helper
@@ -144,7 +166,9 @@ tanpa router.
 - **Import (B5)**: hanya admin, untuk data barang. Alur: unduh template CSV →
   upload → preview tabel dengan status per baris (OK / error: kode duplikat,
   kategori tidak ditemukan, angka tidak valid) → hanya baris valid yang
-  disimpan setelah konfirmasi → ringkasan hasil.
+  disimpan setelah konfirmasi → ringkasan hasil. Parser tahan terhadap CSV
+  keluaran Excel locale Indonesia: **auto-deteksi delimiter `;` vs `,`** dan
+  strip BOM UTF-8 di awal file.
 - **Report (B6)**: laporan stok (semua barang + nilai stok + status), laporan
   barang masuk & keluar dengan filter periode. Tombol **Cetak** membuka
   tampilan print-friendly (`@media print`, kop laporan, tanda tangan) untuk
@@ -184,6 +208,22 @@ tidak pernah menampilkan stack trace/SQL error mentah.
 - File `docs/PANDUAN.md`: cara setup (XAMPP/MAMP), konfigurasi Gmail App
   Password, akun demo, dan ringkasan "cara kerja tiap fitur" sebagai bahan
   belajar presentasi.
+
+## 11. Risiko demo & mitigasi
+
+Karena OTP memakai Gmail SMTP sungguhan **tanpa fallback** (keputusan sadar),
+seluruh demo tersandera keberhasilan kirim email: jika SMTP gagal, login tidak
+bisa → CRUD/Find/Import/Report ikut tak terdemokan. Mitigasi (didokumentasikan
+di PANDUAN, wajib dilakukan):
+
+1. **Sebelum kelas**: login kedua akun (admin & gudang) di dua profil browser
+   berbeda — session tetap hidup, sehingga demo fitur non-login aman walau
+   SMTP bermasalah; alur login+OTP tetap didemokan live sebagai atraksi utama.
+2. **H-1**: tes kirim OTP end-to-end; cek kuota/lock Gmail App Password.
+3. **Cadangan koneksi**: siapkan hotspot HP — WiFi kampus sering memblokir
+   port SMTP (587).
+4. Tombol **kirim ulang OTP** selalu tersedia (cooldown 60 detik) dan
+   kegagalan SMTP menampilkan pesan yang bisa ditindak, bukan halaman kosong.
 
 ## Di luar scope
 
