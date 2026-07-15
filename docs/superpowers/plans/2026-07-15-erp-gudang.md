@@ -10,7 +10,9 @@
 
 ## Global Constraints
 
-- **Tanpa Composer, tanpa framework.** Library pihak ketiga hanya PHPMailer (3 file di `includes/phpmailer/`) dan Chart.js (`assets/js/chart.umd.min.js`), keduanya file lokal.
+- **TANPA KOMENTAR APA PUN di semua file kode** (PHP, CSS, JS, SQL): tidak ada `//`, `#`, `/* */`, `<!-- -->`, `--` SQL, maupun docblock. Blok kode di rencana ini memuat komentar sebagai penjelas UNTUK pembaca rencana — saat mengimplementasi, **hapus setiap komentar** dan hasilkan kode bersih tanpa komentar. Verifikasi tiap task: `grep -rnE '//|/\*|<!--|^\s*#|--' <file>` untuk memastikan tidak ada komentar tersisa (kecuali `//` di dalam string URL seperti `https://`).
+- **Desain mengikuti Horizon UI** (admin template open-source): brand ungu `#4318FF`, latar `#F4F7FE`, kartu putih rounded-20 + shadow lembut, sidebar putih dengan indikator brand di item aktif, font DM Sans (di-vendor lokal di `assets/fonts/`). Semua ditetapkan di `assets/css/app.css` (Task 3); task lain hanya memakai nama kelas yang sudah ada.
+- **Tanpa Composer, tanpa framework.** Library pihak ketiga hanya PHPMailer (3 file di `includes/phpmailer/`), Chart.js (`assets/js/chart.umd.min.js`), dan font DM Sans woff2 (`assets/fonts/`), semuanya file lokal.
 - **Semua query lewat PDO prepared statements.** Tidak ada string interpolation berisi input user di SQL.
 - **Semua form POST wajib `csrf_field()` + `csrf_verify()`.** Semua output user wajib `e()`.
 - **Semua teks UI Bahasa Indonesia.**
@@ -67,6 +69,7 @@ erp-gudang/
 ├─ assets/
 │  ├─ css/app.css  css/print.css
 │  ├─ js/app.js  js/chart.umd.min.js
+│  ├─ fonts/  dm-sans-400.woff2  dm-sans-500.woff2  dm-sans-700.woff2
 ├─ scripts/
 │  ├─ make-session.php           CLI-only: buat session untuk verifikasi curl
 │  └─ test-mail.php              CLI-only: uji kirim email SMTP
@@ -533,232 +536,265 @@ git commit -m "feat: schema database 8 tabel + seeder data demo"
 - Consumes: `e()`, `url()`, `flash_get()`, `current_user()` (auth.php dari Task 4 — partials belum bisa dirender sampai Task 4 selesai; task ini hanya menulis file + lint).
 - Produces: pola halaman app — set `$pageTitle`, require `head/sidebar/topbar`, konten, require `footer`. Pola halaman auth — set `$pageTitle`, require `auth-top`, isi kartu form, require `auth-bottom`. Variabel opsional `$pageScript` (string tag `<script>`) dicetak footer. Kelas CSS kanonik yang dipakai semua task berikutnya: `card`, `card-pad`, `toolbar`, `search-box`, `table-wrap`, `num`, `badge badge-{green,amber,red,gray}`, `btn btn-{primary,ghost,danger} btn-sm`, `field`, `field-error`, `form-grid`, `form-actions`, `stats`, `stat`, `stat-label`, `stat-value`, `empty`, `pagination`, `toast toast-{success,error}`, `no-print`, `print-only`.
 
-**Arah visual (indikator Desain):** gaya "warehouse utility" — bersih dan fungsional. Latar putih-hangat `#f4f5f1`, sidebar hijau gelap pekat `#14251c` dengan teks terang, aksen hijau `#1e6f47`, amber untuk peringatan stok, merah untuk bahaya. Tipografi system stack, label mikro uppercase ber-letter-spacing, angka memakai `tabular-nums` agar kolom rapi. Tanpa library icon — hierarki dibangun dari tipografi, garis, dan warna.
+**Arah visual (indikator Desain):** mengikuti **Horizon UI** (admin template open-source). Latar biru-abu sangat muda `#F4F7FE`, sidebar putih dengan indikator brand di sisi kanan item aktif, kartu putih ber-`border-radius: 20px` dengan shadow lembut khas Horizon `0 18px 40px rgba(112,144,176,.12)`, warna brand ungu `#4318FF`, heading navy `#1B2559`, label abu `#A3AED0`, font **DM Sans** (di-vendor lokal agar tetap jalan offline). Mini stat card bergaya Horizon: ikon dalam lingkaran lavender di kiri, label kecil + angka navy tebal di kanan. Angka pakai `tabular-nums`.
 
-- [ ] **Step 1: Tulis `assets/css/app.css`**
+**Catatan kelas CSS:** seluruh nama kelas (`card`, `btn-primary`, `badge-green`, `stat`, `nav-link`, dst.) TIDAK berubah dari daftar di atas — hanya nilai visualnya yang diganti ke Horizon — sehingga Task 4–19 tidak perlu disesuaikan. Kelas baru yang ditambahkan: `stat-icon`, `avatar`, `hsep`.
+
+- [ ] **Step 1: Vendor font DM Sans (lokal, agar offline) lalu tulis `assets/css/app.css`**
+
+```bash
+mkdir -p assets/fonts
+base='https://cdn.jsdelivr.net/fontsource/fonts/dm-sans@latest'
+curl -fsSL "$base/latin-400-normal.woff2" -o assets/fonts/dm-sans-400.woff2
+curl -fsSL "$base/latin-500-normal.woff2" -o assets/fonts/dm-sans-500.woff2
+curl -fsSL "$base/latin-700-normal.woff2" -o assets/fonts/dm-sans-700.woff2
+ls -l assets/fonts/   # ketiga file harus > 10 KB
+```
 
 ```css
-/* ===== ERP Gudang design system ===== */
+@font-face { font-family: "DM Sans"; font-weight: 400; font-display: swap;
+  src: url("../fonts/dm-sans-400.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-weight: 500; font-display: swap;
+  src: url("../fonts/dm-sans-500.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-weight: 700; font-display: swap;
+  src: url("../fonts/dm-sans-700.woff2") format("woff2"); }
+
 :root {
-  --bg: #f4f5f1;
+  --bg: #f4f7fe;
   --surface: #ffffff;
-  --line: #e4e6df;
-  --line-strong: #cbcfc3;
-  --text: #212721;
-  --muted: #68705f;
-  --faint: #98a08d;
-  --sidebar: #14251c;
-  --sidebar-text: #b9c7bb;
-  --accent: #1e6f47;
-  --accent-strong: #175a39;
-  --accent-soft: #e4efe7;
-  --amber: #955a0c;
-  --amber-soft: #f6ecd8;
-  --red: #a8342a;
-  --red-soft: #f6e4e1;
-  --radius: 10px;
-  --shadow: 0 1px 2px rgba(24, 32, 24, .06), 0 4px 14px rgba(24, 32, 24, .05);
-  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --line: #e9edf7;
+  --line-strong: #e0e5f2;
+  --ink: #1b2559;
+  --text: #2b3674;
+  --muted: #a3aed0;
+  --faint: #b0bbd5;
+  --brand: #4318ff;
+  --brand-strong: #3311db;
+  --brand-soft: #f0edff;
+  --brand-tint: #eef0ff;
+  --green: #01b574;
+  --green-soft: #e6faf1;
+  --amber: #b25e09;
+  --amber-soft: #fff4e0;
+  --red: #ee5d50;
+  --red-soft: #ffeceb;
+  --radius: 20px;
+  --radius-sm: 14px;
+  --shadow: 0 18px 40px rgba(112, 144, 176, .12);
+  --shadow-sm: 0 4px 18px rgba(112, 144, 176, .1);
+  --font: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
-body { font: 15px/1.55 var(--font); background: var(--bg); color: var(--text); }
-a { color: var(--accent); text-decoration: none; }
-a:hover { text-decoration: underline; }
-h1, h2, h3 { line-height: 1.25; margin: 0 0 4px; }
+body { font: 15px/1.55 var(--font); background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+a { color: var(--brand); text-decoration: none; }
+a:hover { text-decoration: none; opacity: .85; }
+h1, h2, h3 { line-height: 1.25; margin: 0 0 4px; color: var(--ink); letter-spacing: -.02em; }
 
-/* ===== Layout aplikasi ===== */
 .app { min-height: 100vh; }
 .sidebar {
-  position: fixed; inset: 0 auto 0 0; width: 230px; overflow-y: auto;
-  background: var(--sidebar); color: var(--sidebar-text); padding: 20px 14px;
+  position: fixed; inset: 0 auto 0 0; width: 250px; overflow-y: auto;
+  background: var(--surface); padding: 26px 20px; border-right: 1px solid var(--line);
 }
-.main { margin-left: 230px; }
-.content { padding: 26px 34px 60px; max-width: 1180px; }
+.main { margin-left: 250px; }
+.content { padding: 22px 30px 60px; max-width: 1240px; }
 
-.brand { display: flex; align-items: center; gap: 10px; padding: 2px 10px 18px; color: #fff; }
+.brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px 0; }
 .brand-mark {
-  width: 30px; height: 30px; border-radius: 8px; flex: none;
-  background: linear-gradient(135deg, #2e8b5f, #1b4a33);
-  display: grid; place-items: center; font-weight: 800; font-size: 15px; color: #eafff2;
+  width: 40px; height: 40px; border-radius: 12px; flex: none;
+  background: linear-gradient(135deg, #4318ff, #868cff);
+  display: grid; place-items: center; font-weight: 700; font-size: 18px; color: #fff;
 }
-.brand-name { font-weight: 700; font-size: 15px; letter-spacing: .01em; }
-.brand-sub { font-size: 11px; color: var(--faint); display: block; margin-top: -2px; }
+.brand-name { font-weight: 700; font-size: 18px; color: var(--ink); letter-spacing: -.02em; }
+.brand-sub { font-size: 11px; color: var(--muted); display: block; margin-top: -2px; font-weight: 500; }
+.hsep { height: 1px; background: var(--line); margin: 22px 0 14px; }
 
 .nav-label {
-  font-size: 10.5px; text-transform: uppercase; letter-spacing: .14em;
-  color: #5f7266; padding: 16px 10px 6px;
+  font-size: 11px; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--muted); padding: 16px 12px 8px; font-weight: 700;
 }
 .nav-link {
-  display: block; padding: 8px 10px; border-radius: 7px; margin-bottom: 1px;
-  color: var(--sidebar-text); font-size: 14px;
+  position: relative; display: block; padding: 11px 12px; border-radius: 12px; margin-bottom: 2px;
+  color: var(--muted); font-size: 15px; font-weight: 500;
 }
-.nav-link:hover { background: rgba(255, 255, 255, .06); color: #fff; text-decoration: none; }
-.nav-link.active { background: var(--accent); color: #fff; font-weight: 600; }
+.nav-link:hover { color: var(--text); background: var(--bg); }
+.nav-link.active { color: var(--ink); font-weight: 700; }
+.nav-link.active::before {
+  content: ""; position: absolute; right: -20px; top: 50%; transform: translateY(-50%);
+  width: 4px; height: 34px; border-radius: 8px 0 0 8px; background: var(--brand);
+}
 
 .topbar {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  background: var(--surface); border-bottom: 1px solid var(--line);
-  padding: 14px 34px; position: sticky; top: 0; z-index: 20;
+  padding: 10px 0 22px; position: sticky; top: 0; z-index: 20; background: var(--bg);
 }
-.topbar h1 { font-size: 17px; }
-.topbar-user { display: flex; align-items: center; gap: 12px; font-size: 13.5px; }
-.user-chip { text-align: right; line-height: 1.3; }
-.user-chip .name { font-weight: 600; }
-.user-chip .role { font-size: 11.5px; color: var(--muted); text-transform: capitalize; }
+.topbar h1 { font-size: 26px; }
+.topbar .crumb { font-size: 13px; color: var(--muted); font-weight: 500; margin-bottom: 2px; }
+.topbar-user {
+  display: flex; align-items: center; gap: 14px; font-size: 13.5px;
+  background: var(--surface); border-radius: 999px; padding: 8px 8px 8px 18px; box-shadow: var(--shadow-sm);
+}
+.user-chip { text-align: right; line-height: 1.25; }
+.user-chip .name { font-weight: 700; color: var(--ink); }
+.user-chip .role { font-size: 11.5px; color: var(--muted); }
+.avatar {
+  width: 40px; height: 40px; border-radius: 999px; flex: none;
+  background: linear-gradient(135deg, #4318ff, #868cff); color: #fff;
+  display: grid; place-items: center; font-weight: 700; font-size: 15px;
+}
 
-/* ===== Kartu & statistik ===== */
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
-.card-pad { padding: 20px 22px; }
-.card-title { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 12px; }
-.section-gap { margin-top: 22px; }
+.card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card-pad { padding: 22px 24px; }
+.card-title { font-size: 18px; font-weight: 700; color: var(--ink); margin-bottom: 14px; letter-spacing: -.02em; }
+.section-gap { margin-top: 20px; }
 
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
-.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
-.stat-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
-.stat-value { font-size: 27px; font-weight: 750; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+.stat { display: flex; align-items: center; gap: 16px; background: var(--surface); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+.stat-icon {
+  width: 56px; height: 56px; border-radius: 999px; flex: none;
+  background: var(--brand-tint); color: var(--brand);
+  display: grid; place-items: center;
+}
+.stat-icon svg { width: 26px; height: 26px; }
+.stat-label { font-size: 13px; color: var(--muted); font-weight: 500; }
+.stat-value { font-size: 26px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .stat-sub { font-size: 12.5px; color: var(--faint); }
 
-/* ===== Toolbar list ===== */
-.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 .toolbar-left { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .search-box input, .toolbar select, .toolbar input[type="date"] {
-  padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 8px;
+  padding: 10px 16px; border: 1px solid var(--line-strong); border-radius: 999px;
   font: inherit; font-size: 14px; background: var(--surface); color: var(--text);
 }
-.search-box input { min-width: 230px; }
+.search-box input { min-width: 240px; }
 
-/* ===== Tabel ===== */
 .table-wrap { overflow-x: auto; }
 table.data { width: 100%; border-collapse: collapse; font-size: 14px; }
 table.data th {
-  text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em;
-  color: var(--muted); padding: 11px 14px; border-bottom: 1px solid var(--line-strong);
-  white-space: nowrap; background: #fafbf7;
+  text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--muted); padding: 14px 18px; border-bottom: 1px solid var(--line);
+  white-space: nowrap; font-weight: 700;
 }
-table.data td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
-table.data tbody tr:hover { background: #fafbf7; }
+table.data td { padding: 14px 18px; border-bottom: 1px solid var(--line); vertical-align: middle; color: var(--text); }
+table.data tbody tr:hover { background: var(--bg); }
 table.data tr:last-child td { border-bottom: 0; }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.cell-main { font-weight: 600; }
+.cell-main { font-weight: 700; color: var(--ink); }
 .cell-sub { font-size: 12.5px; color: var(--muted); }
 .row-actions { white-space: nowrap; text-align: right; }
 .row-actions form { display: inline; }
 
-/* ===== Badge ===== */
-.badge { display: inline-block; padding: 2.5px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; }
-.badge-green { background: var(--accent-soft); color: var(--accent-strong); }
+.badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.badge-green { background: var(--green-soft); color: var(--green); }
 .badge-amber { background: var(--amber-soft); color: var(--amber); }
 .badge-red { background: var(--red-soft); color: var(--red); }
-.badge-gray { background: #eceee8; color: var(--muted); }
+.badge-gray { background: var(--brand-tint); color: var(--text); }
 
-/* ===== Tombol ===== */
 .btn {
-  display: inline-block; padding: 8.5px 16px; border-radius: 8px; border: 1px solid transparent;
-  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none;
+  display: inline-block; padding: 11px 22px; border-radius: 14px; border: none;
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none;
+  transition: opacity .15s, box-shadow .15s;
 }
-.btn:hover { text-decoration: none; filter: brightness(1.05); }
-.btn-primary { background: var(--accent); color: #fff; }
-.btn-primary:hover { background: var(--accent-strong); }
-.btn-ghost { background: var(--surface); color: var(--text); border-color: var(--line-strong); }
+.btn:hover { text-decoration: none; opacity: .92; }
+.btn-primary { background: var(--brand); color: #fff; box-shadow: 0 8px 20px rgba(67, 24, 255, .28); }
+.btn-primary:hover { background: var(--brand-strong); }
+.btn-ghost { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.btn-ghost:hover { background: var(--bg); }
 .btn-danger { background: var(--red); color: #fff; }
-.btn-sm { padding: 5px 11px; font-size: 13px; }
+.btn-sm { padding: 7px 14px; font-size: 13px; border-radius: 10px; }
 .btn-block { display: block; width: 100%; text-align: center; }
 
-/* ===== Form ===== */
-.form-grid { display: grid; gap: 15px; max-width: 560px; }
+.form-grid { display: grid; gap: 16px; max-width: 560px; }
 .form-grid.cols-2 { grid-template-columns: 1fr 1fr; max-width: 720px; }
 .form-grid .full { grid-column: 1 / -1; }
-.field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+.field label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
 .field input, .field select, .field textarea {
-  width: 100%; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: 8px;
+  width: 100%; padding: 12px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
   font: inherit; font-size: 14.5px; background: var(--surface); color: var(--text);
 }
 .field input:focus, .field select:focus, .field textarea:focus {
-  outline: 2px solid var(--accent-soft); border-color: var(--accent);
+  outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft);
 }
-.field-hint { font-size: 12.5px; color: var(--faint); margin-top: 4px; }
-.field-error { font-size: 12.5px; color: var(--red); margin-top: 4px; }
+.field-hint { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+.field-error { font-size: 12.5px; color: var(--red); margin-top: 5px; font-weight: 500; }
 .form-actions { display: flex; gap: 10px; margin-top: 6px; }
 .captcha-row { display: flex; gap: 10px; align-items: center; }
-.captcha-row img { border: 1px solid var(--line-strong); border-radius: 8px; height: 46px; }
+.captcha-row img { border: 1px solid var(--line-strong); border-radius: var(--radius-sm); height: 52px; }
 
-/* ===== Alert & toast ===== */
-.alert { padding: 11px 14px; border-radius: 8px; font-size: 14px; margin-bottom: 16px; }
-.alert-success { background: var(--accent-soft); color: var(--accent-strong); }
+.alert { padding: 13px 18px; border-radius: var(--radius-sm); font-size: 14px; margin-bottom: 18px; font-weight: 500; }
+.alert-success { background: var(--green-soft); color: var(--green); }
 .alert-error { background: var(--red-soft); color: var(--red); }
 .toast {
-  position: fixed; right: 22px; bottom: 22px; z-index: 90; max-width: 360px;
-  padding: 13px 18px; border-radius: 10px; box-shadow: var(--shadow);
-  font-size: 14px; font-weight: 600; color: #fff;
+  position: fixed; right: 24px; bottom: 24px; z-index: 90; max-width: 360px;
+  padding: 15px 20px; border-radius: var(--radius-sm); box-shadow: var(--shadow);
+  font-size: 14px; font-weight: 700; color: #fff;
   animation: toast-in .25s ease; transition: opacity .4s, transform .4s;
 }
-.toast-success { background: #1d5c3c; }
+.toast-success { background: var(--green); }
 .toast-error { background: var(--red); }
 .toast.hide { opacity: 0; transform: translateY(8px); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
 
-/* ===== Pagination, empty state, misc ===== */
-.pagination { display: flex; gap: 6px; margin-top: 16px; flex-wrap: wrap; }
+.pagination { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
 .page-btn {
-  min-width: 34px; text-align: center; padding: 6px 10px; border-radius: 7px;
-  border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: 13.5px;
+  min-width: 38px; text-align: center; padding: 8px 12px; border-radius: 10px;
+  background: var(--surface); color: var(--text); font-size: 13.5px; font-weight: 700; box-shadow: var(--shadow-sm);
 }
-.page-btn.active { background: var(--sidebar); color: #fff; border-color: var(--sidebar); font-weight: 700; }
-.page-btn:hover { text-decoration: none; border-color: var(--accent); }
+.page-btn.active { background: var(--brand); color: #fff; }
+.page-btn:hover { text-decoration: none; opacity: .9; }
 .page-info { align-self: center; font-size: 13px; color: var(--muted); margin-left: 6px; }
 
-.empty { padding: 46px 20px; text-align: center; color: var(--muted); }
-.empty .empty-title { font-weight: 700; color: var(--text); }
+.empty { padding: 50px 20px; text-align: center; color: var(--muted); }
+.empty .empty-title { font-weight: 700; color: var(--ink); margin-bottom: 4px; }
 .text-muted { color: var(--muted); }
 .mb-0 { margin-bottom: 0; }
 .print-only { display: none; }
 
-/* ===== Modal konfirmasi ===== */
 .modal-backdrop {
-  position: fixed; inset: 0; background: rgba(18, 24, 18, .45); z-index: 80;
+  position: fixed; inset: 0; background: rgba(27, 37, 89, .4); z-index: 80;
   display: none; align-items: center; justify-content: center; padding: 20px;
 }
 .modal-backdrop.open { display: flex; }
-.modal { background: var(--surface); border-radius: 12px; padding: 22px 24px; width: min(420px, 100%); box-shadow: var(--shadow); }
-.modal h3 { font-size: 16px; }
-.modal p { color: var(--muted); font-size: 14px; margin: 6px 0 18px; }
+.modal { background: var(--surface); border-radius: var(--radius); padding: 26px 28px; width: min(420px, 100%); box-shadow: var(--shadow); }
+.modal h3 { font-size: 19px; }
+.modal p { color: var(--muted); font-size: 14px; margin: 8px 0 20px; }
 .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
 
-/* ===== Halaman auth (split) ===== */
-.auth-wrap { min-height: 100vh; display: grid; grid-template-columns: minmax(340px, 44%) 1fr; }
+.auth-wrap { min-height: 100vh; display: grid; grid-template-columns: 1fr minmax(340px, 44%); background: var(--surface); }
 .auth-hero {
-  background: linear-gradient(160deg, #142a1e, #0e1f16 60%, #132b1e);
-  color: #d9e5da; padding: 48px 52px; display: flex; flex-direction: column; justify-content: space-between;
+  background: linear-gradient(160deg, #4318ff, #7551ff 55%, #868cff);
+  color: #e9e3ff; padding: 52px 56px; display: flex; flex-direction: column; justify-content: space-between;
+  border-radius: 0 30px 30px 0;
 }
-.auth-hero .brand { padding: 0; }
-.auth-hero-body h2 { color: #fff; font-size: 26px; max-width: 380px; }
-.auth-hero-body p { color: #9fb3a2; max-width: 360px; }
-.auth-points { list-style: none; padding: 0; margin: 22px 0 0; }
-.auth-points li { padding: 7px 0 7px 24px; position: relative; font-size: 14.5px; }
-.auth-points li::before { content: "✓"; position: absolute; left: 0; color: #4fa878; font-weight: 700; }
-.auth-hero-foot { font-size: 12.5px; color: #5f7266; }
+.auth-hero .brand-name, .auth-hero .brand-sub { color: #fff; }
+.auth-hero .brand-mark { background: rgba(255, 255, 255, .18); }
+.auth-hero-body h2 { color: #fff; font-size: 30px; max-width: 400px; letter-spacing: -.02em; }
+.auth-hero-body p { color: #d9d2ff; max-width: 360px; }
+.auth-points { list-style: none; padding: 0; margin: 24px 0 0; }
+.auth-points li { padding: 8px 0 8px 26px; position: relative; font-size: 15px; }
+.auth-points li::before { content: "✓"; position: absolute; left: 0; color: #fff; font-weight: 700; }
+.auth-hero-foot { font-size: 12.5px; color: #cbc2ff; }
 .auth-panel { display: grid; place-items: center; padding: 40px 24px; }
-.auth-card { width: min(430px, 100%); }
-.auth-card h1 { font-size: 22px; }
-.auth-card .auth-sub { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
+.auth-card { width: min(420px, 100%); }
+.auth-card h1 { font-size: 28px; }
+.auth-card .auth-sub { color: var(--muted); font-size: 14.5px; margin: 0 0 24px; }
 .auth-card .form-grid { max-width: none; }
-.auth-alt { margin-top: 18px; font-size: 14px; color: var(--muted); text-align: center; }
-.otp-input { letter-spacing: .5em; text-align: center; font-size: 22px !important; font-weight: 700; }
+.auth-alt { margin-top: 20px; font-size: 14px; color: var(--muted); text-align: center; }
+.otp-input { letter-spacing: .5em; text-align: center; font-size: 24px !important; font-weight: 700; }
 
 @media (max-width: 900px) {
   .auth-wrap { grid-template-columns: 1fr; }
   .auth-hero { display: none; }
-  .sidebar { position: static; width: auto; }
+  .sidebar { position: static; width: auto; border-right: none; border-bottom: 1px solid var(--line); }
   .main { margin-left: 0; }
-  .content, .topbar { padding-left: 18px; padding-right: 18px; }
+  .content { padding-left: 18px; padding-right: 18px; }
+  .nav-link.active::before { right: 0; }
 }
 ```
 
 - [ ] **Step 2: Tulis `assets/css/print.css`**
 
 ```css
-/* Dipakai dengan media="print": sembunyikan kerangka aplikasi, tampilkan kop laporan. */
 .sidebar, .topbar, .toolbar, .pagination, .no-print, .toast, .btn { display: none !important; }
 .main { margin-left: 0 !important; }
 .content { padding: 0 !important; max-width: none !important; }
@@ -777,9 +813,6 @@ table.data th { background: #eee !important; color: #000 !important; }
 - [ ] **Step 3: Tulis `assets/js/app.js`**
 
 ```js
-// Interaksi kecil ERP Gudang. Tanpa library.
-
-// 1) Modal konfirmasi: form dengan data-confirm="pesan" meminta persetujuan dulu.
 document.addEventListener('submit', function (ev) {
   var form = ev.target;
   if (!form.dataset.confirm || form.dataset.confirmed === '1') return;
@@ -796,18 +829,15 @@ document.addEventListener('submit', function (ev) {
   };
 });
 
-// 2) Toast flash: hilang sendiri setelah 4 detik.
 document.querySelectorAll('.toast').forEach(function (t) {
   setTimeout(function () { t.classList.add('hide'); }, 4000);
   setTimeout(function () { t.remove(); }, 4600);
 });
 
-// 3) Tombol cetak laporan.
 document.querySelectorAll('[data-print]').forEach(function (btn) {
   btn.addEventListener('click', function () { window.print(); });
 });
 
-// 4) Muat ulang gambar captcha tanpa reload halaman.
 document.querySelectorAll('[data-reload-captcha]').forEach(function (el) {
   el.addEventListener('click', function () {
     var img = document.getElementById('captcha-img');
@@ -820,7 +850,6 @@ document.querySelectorAll('[data-reload-captcha]').forEach(function (el) {
 
 `partials/head.php`:
 ```php
-<?php // Kerangka atas semua halaman aplikasi. Wajib: $pageTitle. ?>
 <!doctype html>
 <html lang="id">
 <head>
@@ -838,7 +867,6 @@ document.querySelectorAll('[data-reload-captcha]').forEach(function (el) {
 ```php
 <?php
 $u = current_user();
-// Tandai menu aktif berdasarkan path file yang sedang dibuka.
 function nav_active(string $needle): string
 {
     return str_contains($_SERVER['PHP_SELF'], $needle) ? ' active' : '';
@@ -849,6 +877,7 @@ function nav_active(string $needle): string
     <div class="brand-mark">G</div>
     <div><span class="brand-name">ERP Gudang</span><span class="brand-sub">Inventori &amp; Stok</span></div>
   </div>
+  <div class="hsep"></div>
   <nav>
   <?php if ($u['role'] === 'admin'): ?>
     <div class="nav-label">Menu</div>
@@ -880,14 +909,21 @@ function nav_active(string $needle): string
 
 `partials/topbar.php`:
 ```php
-<?php $u = current_user(); ?>
+<?php
+$u = current_user();
+$inisial = strtoupper(mb_substr(trim($u['nama']), 0, 1));
+?>
 <header class="topbar no-print">
-  <h1><?= e($pageTitle ?? '') ?></h1>
+  <div>
+    <div class="crumb">Halaman / <?= e($pageTitle ?? '') ?></div>
+    <h1><?= e($pageTitle ?? '') ?></h1>
+  </div>
   <div class="topbar-user">
     <div class="user-chip">
       <div class="name"><?= e($u['nama']) ?></div>
       <div class="role"><?= $u['role'] === 'admin' ? 'Administrator' : 'Pengelola Gudang' ?></div>
     </div>
+    <div class="avatar"><?= e($inisial) ?></div>
     <form method="post" action="<?= url('auth/logout.php') ?>">
       <?= csrf_field() ?>
       <button class="btn btn-ghost btn-sm" type="submit">Keluar</button>
@@ -903,8 +939,8 @@ function nav_active(string $needle): string
 `partials/footer.php`:
 ```php
 </main>
-</div><!-- /.main -->
-</div><!-- /.app -->
+</div>
+</div>
 <div class="modal-backdrop" id="confirm-modal">
   <div class="modal">
     <h3>Konfirmasi</h3>
@@ -925,7 +961,6 @@ function nav_active(string $needle): string
 
 `partials/auth-top.php`:
 ```php
-<?php // Layout halaman login/register/OTP. Wajib: $pageTitle. ?>
 <!doctype html>
 <html lang="id">
 <head>
@@ -1168,7 +1203,7 @@ imagedestroy($img);
 <body>
 <div style="min-height:100vh;display:grid;place-items:center;text-align:center">
   <div>
-    <div style="font-size:64px;font-weight:800;color:#a8342a">403</div>
+    <div style="font-size:64px;font-weight:800;color:#ee5d50">403</div>
     <h1 style="font-size:20px">Akses ditolak</h1>
     <p class="text-muted">Role akun Anda tidak memiliki hak untuk membuka halaman ini.</p>
     <a class="btn btn-primary" href="<?= url('index.php') ?>">Kembali ke Dashboard</a>
@@ -1178,7 +1213,7 @@ imagedestroy($img);
 </html>
 ```
 
-`errors/404.php` — sama persis strukturnya, ganti: kode `404` (warna `#955a0c`), judul `Data tidak ditemukan`, teks `Data yang Anda cari tidak ada atau sudah dihapus.` Halaman modul me-require file ini lalu `exit` saat id tidak ditemukan:
+`errors/404.php` — sama persis strukturnya, ganti: kode `404` (warna `#ffb547`), judul `Data tidak ditemukan`, teks `Data yang Anda cari tidak ada atau sudah dihapus.` Halaman modul me-require file ini lalu `exit` saat id tidak ditemukan:
 ```php
 <?php // pola pemakaian di halaman modul:
 // $row = ...fetch by id...;
@@ -1382,15 +1417,15 @@ function send_otp_email(string $to, string $nama, string $code, string $keperlua
 {
     $sapaan = $nama !== '' ? 'Halo <strong>' . htmlspecialchars($nama) . '</strong>,' : 'Halo,';
     $html = '
-    <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;border:1px solid #e4e6df;border-radius:10px;padding:28px">
-      <h2 style="color:#175a39;margin:0 0 4px">ERP Gudang</h2>
-      <p style="color:#68705f;margin:0 0 20px">Kode OTP — ' . htmlspecialchars($keperluan) . '</p>
-      <p>' . $sapaan . '</p>
-      <p>Gunakan kode berikut. Berlaku <strong>10 menit</strong> dan hanya sekali pakai:</p>
-      <div style="font-size:34px;font-weight:800;letter-spacing:10px;text-align:center;
-                  background:#f4f5f1;border-radius:10px;padding:16px 0;margin:16px 0">'
+    <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;border:1px solid #e9edf7;border-radius:20px;padding:32px">
+      <h2 style="color:#4318ff;margin:0 0 4px">ERP Gudang</h2>
+      <p style="color:#a3aed0;margin:0 0 20px">Kode OTP — ' . htmlspecialchars($keperluan) . '</p>
+      <p style="color:#2b3674">' . $sapaan . '</p>
+      <p style="color:#2b3674">Gunakan kode berikut. Berlaku <strong>10 menit</strong> dan hanya sekali pakai:</p>
+      <div style="font-size:34px;font-weight:800;letter-spacing:10px;text-align:center;color:#1b2559;
+                  background:#f4f7fe;border-radius:16px;padding:18px 0;margin:16px 0">'
         . htmlspecialchars($code) . '</div>
-      <p style="color:#68705f;font-size:13px">Abaikan email ini jika Anda tidak merasa memintanya.</p>
+      <p style="color:#a3aed0;font-size:13px">Abaikan email ini jika Anda tidak merasa memintanya.</p>
     </div>';
     return send_mail($to, 'Kode OTP ' . $keperluan . ' - ERP Gudang', $html);
 }
@@ -2990,10 +3025,22 @@ require __DIR__ . '/../partials/sidebar.php';
 require __DIR__ . '/../partials/topbar.php';
 ?>
 <div class="stats">
-  <div class="stat"><div class="stat-label">Total Barang</div><div class="stat-value"><?= format_angka($hitung['barang']) ?></div></div>
-  <div class="stat"><div class="stat-label">Kategori</div><div class="stat-value"><?= format_angka($hitung['kategori']) ?></div></div>
-  <div class="stat"><div class="stat-label">Supplier</div><div class="stat-value"><?= format_angka($hitung['supplier']) ?></div></div>
-  <div class="stat"><div class="stat-label">Pengguna</div><div class="stat-value"><?= format_angka($hitung['pengguna']) ?></div></div>
+  <div class="stat">
+    <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7 12 3 4 7l8 4 8-4Z"/><path d="M4 7v10l8 4 8-4V7"/><path d="M12 11v10"/></svg></div>
+    <div><div class="stat-label">Total Barang</div><div class="stat-value"><?= format_angka($hitung['barang']) ?></div></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+    <div><div class="stat-label">Kategori</div><div class="stat-value"><?= format_angka($hitung['kategori']) ?></div></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h18"/><path d="M3 5h18v14H3Z"/><path d="M8 13h3"/></svg></div>
+    <div><div class="stat-label">Supplier</div><div class="stat-value"><?= format_angka($hitung['supplier']) ?></div></div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+    <div><div class="stat-label">Pengguna</div><div class="stat-value"><?= format_angka($hitung['pengguna']) ?></div></div>
+  </div>
 </div>
 
 <div class="card card-pad section-gap">
@@ -3038,8 +3085,8 @@ new Chart(document.getElementById("grafik"), {
   data: {
     labels: ' . json_encode(array_values($labels)) . ',
     datasets: [
-      { label: "Masuk",  data: ' . json_encode(array_values($dataMasuk)) . ',  backgroundColor: "#1e6f47" },
-      { label: "Keluar", data: ' . json_encode(array_values($dataKeluar)) . ', backgroundColor: "#c88a2b" }
+      { label: "Masuk",  data: ' . json_encode(array_values($dataMasuk)) . ',  backgroundColor: "#4318FF", borderRadius: 8, maxBarThickness: 22 },
+      { label: "Keluar", data: ' . json_encode(array_values($dataKeluar)) . ', backgroundColor: "#6AD2FF", borderRadius: 8, maxBarThickness: 22 }
     ]
   },
   options: { scales: { y: { beginAtZero: true } }, plugins: { legend: { position: "bottom" } } }
@@ -3058,8 +3105,9 @@ $hitung = db()->query("SELECT
     (SELECT COALESCE(SUM(jumlah),0) FROM barang_keluar WHERE tanggal = CURDATE())              AS keluar_hari,
     (SELECT COALESCE(SUM(jumlah),0) FROM barang_masuk  WHERE DATE_FORMAT(tanggal,'%Y-%m') = DATE_FORMAT(CURDATE(),'%Y-%m')) AS masuk_bulan,
     (SELECT COALESCE(SUM(jumlah),0) FROM barang_keluar WHERE DATE_FORMAT(tanggal,'%Y-%m') = DATE_FORMAT(CURDATE(),'%Y-%m')) AS keluar_bulan")->fetch();
-// 4 stat: Masuk Hari Ini, Keluar Hari Ini, Masuk Bulan Ini, Keluar Bulan Ini.
-// Grafik 6 bulan: kode identik dashboard admin.
+// 4 mini-stat Horizon (struktur .stat + .stat-icon + inline SVG seperti dashboard admin):
+//   Masuk Hari Ini, Keluar Hari Ini, Masuk Bulan Ini, Keluar Bulan Ini.
+// Grafik 6 bulan: kode identik dashboard admin (warna #4318FF & #6AD2FF).
 // Panel kiri: stok menipis (query sama, LIMIT 5) → link "Lihat semua" ke gudang/stok.php?status=menipis.
 // Panel kanan: transaksi terakhir gabungan:
 $transaksi = db()->query("SELECT kode_transaksi, tanggal, jumlah, 'masuk' AS jenis, b.nama AS barang
@@ -3579,7 +3627,7 @@ bisa dibuka dari satu inbox saat demo.
 | Update | `*/form.php?id=` (transaksi ikut koreksi stok) |
 | Delete | `*/delete.php` POST + CSRF + guard referensi |
 | Login | `auth/login.php` (captcha, lockout, OTP 2FA), `auth/register.php`, `auth/forgot-password.php` |
-| Desain | `assets/css/app.css` — design system sendiri |
+| Desain | `assets/css/app.css` — mengikuti Horizon UI (brand `#4318FF`, DM Sans lokal) |
 | Find | toolbar cari + filter di semua `index.php` |
 | Relasi | `database.sql` (FK), list ber-JOIN |
 | Import | `admin/import.php` + `includes/csv.php` |
