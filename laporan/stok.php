@@ -55,8 +55,8 @@ require __DIR__ . '/../partials/print-header.php';
     </select>
   </form>
   <div>
-    <a class="btn btn-ghost" href="?<?= e(http_build_query(array_merge($_GET, ['export' => 'csv']))) ?>">⬇ Export CSV</a>
-    <button class="btn btn-primary" type="button" data-print>🖨 Cetak / PDF</button>
+    <a class="btn btn-ghost" href="?<?= e(http_build_query(array_merge($_GET, ['export' => 'csv']))) ?>">Export CSV</a>
+    <button class="btn btn-primary" type="button" data-print>Cetak PDF</button>
   </div>
 </div>
 

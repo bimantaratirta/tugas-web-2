@@ -45,22 +45,10 @@ require __DIR__ . '/../partials/sidebar.php';
 require __DIR__ . '/../partials/topbar.php';
 ?>
 <div class="stats">
-  <div class="stat">
-    <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7 12 3 4 7l8 4 8-4Z"/><path d="M4 7v10l8 4 8-4V7"/><path d="M12 11v10"/></svg></div>
-    <div><div class="stat-label">Total Barang</div><div class="stat-value"><?= format_angka($hitung['barang']) ?></div></div>
-  </div>
-  <div class="stat">
-    <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
-    <div><div class="stat-label">Kategori</div><div class="stat-value"><?= format_angka($hitung['kategori']) ?></div></div>
-  </div>
-  <div class="stat">
-    <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h18"/><path d="M3 5h18v14H3Z"/><path d="M8 13h3"/></svg></div>
-    <div><div class="stat-label">Supplier</div><div class="stat-value"><?= format_angka($hitung['supplier']) ?></div></div>
-  </div>
-  <div class="stat">
-    <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
-    <div><div class="stat-label">Pengguna</div><div class="stat-value"><?= format_angka($hitung['pengguna']) ?></div></div>
-  </div>
+  <div class="stat"><div class="stat-label">Total Barang</div><div class="stat-value"><?= format_angka($hitung['barang']) ?></div></div>
+  <div class="stat"><div class="stat-label">Kategori</div><div class="stat-value"><?= format_angka($hitung['kategori']) ?></div></div>
+  <div class="stat"><div class="stat-label">Supplier</div><div class="stat-value"><?= format_angka($hitung['supplier']) ?></div></div>
+  <div class="stat"><div class="stat-label">Pengguna</div><div class="stat-value"><?= format_angka($hitung['pengguna']) ?></div></div>
 </div>
 
 <div class="card card-pad section-gap">
@@ -71,7 +59,7 @@ require __DIR__ . '/../partials/topbar.php';
 <div class="section-gap" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
   <div class="card card-pad">
     <div class="card-title">Stok Menipis / Habis</div>
-    <?php if (!$menipis): ?><div class="empty">Semua stok aman ✓</div><?php endif; ?>
+    <?php if (!$menipis): ?><div class="empty">Semua stok aman.</div><?php endif; ?>
     <table class="data"><tbody>
     <?php foreach ($menipis as $b): ?>
       <tr>

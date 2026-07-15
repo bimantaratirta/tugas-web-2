@@ -16,9 +16,9 @@ function csv_read(string $filePath): array
     if (!$h) return [[], []];
     $first   = csv_strip_bom((string) fgets($h));
     $delim   = csv_detect_delimiter($first);
-    $headers = str_getcsv(trim($first), $delim);
+    $headers = str_getcsv(trim($first), $delim, '"', '');
     $rows    = [];
-    while (($r = fgetcsv($h, 0, $delim)) !== false) {
+    while (($r = fgetcsv($h, 0, $delim, '"', '')) !== false) {
         if (count($r) === 1 && trim((string) $r[0]) === '') continue;
         $rows[] = $r;
     }

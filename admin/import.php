@@ -81,7 +81,7 @@ require __DIR__ . '/../partials/topbar.php';
     <li>Kolom <strong>kategori</strong> diisi <em>nama kategori</em> yang sudah ada.</li>
     <li>Upload — sistem menampilkan preview &amp; validasi per baris dulu, belum langsung disimpan.</li>
   </ol>
-  <p><a class="btn btn-ghost" href="<?= url('admin/import-template.php') ?>">⬇ Unduh Template CSV</a></p>
+  <p><a class="btn btn-ghost" href="<?= url('admin/import-template.php') ?>">Unduh Template CSV</a></p>
   <form method="post" enctype="multipart/form-data" class="form-grid">
     <?= csrf_field() ?>
     <input type="hidden" name="step" value="upload">

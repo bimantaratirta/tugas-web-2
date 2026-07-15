@@ -1,0 +1,9 @@
+kode_barang,nama,kategori,satuan,harga,stok,stok_minimum
+BRG-1001,Monitor LED 24 inch,Elektronik,unit,1250000,8,3
+BRG-1002,Webcam HD 1080p,Elektronik,pcs,285000,15,5
+BRG-1003,Flashdisk 64GB,Elektronik,pcs,95000,40,15
+BRG-1004,Headset Bluetooth,Elektronik,pcs,175000,20,8
+BRG-1005,Kertas F4 70gsm,ATK,rim,48000,90,30
+BRG-1006,Spidol Whiteboard,ATK,lusin,42000,25,10
+BRG-1007,Map Plastik Kancing,ATK,pak,18000,60,20
+BRG-1008,Binder Clip Besar,ATK,box,12000,55,20

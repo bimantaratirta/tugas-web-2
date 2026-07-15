@@ -1,0 +1,9 @@
+kode_barang;nama;kategori;satuan;harga;stok;stok_minimum
+BRG-2001;Tang Kombinasi 8 inch;Perkakas;pcs;65000;18;6
+BRG-2002;Palu Konde 500gr;Perkakas;pcs;48000;12;5
+BRG-2003;Meteran Roll 5m;Perkakas;pcs;35000;24;10
+BRG-2004;Kabel NYA 1.5mm 100m;Peralatan Listrik;roll;385000;7;3
+BRG-2005;Stop Kontak 4 Lubang;Peralatan Listrik;pcs;28000;30;12
+BRG-2006;Fitting Lampu Gantung;Peralatan Listrik;pcs;9500;80;25
+BRG-2007;Sekring MCB 10A;Peralatan Listrik;pcs;7500;100;30
+BRG-2008;Isolasi Listrik Nitto;Peralatan Listrik;pcs;6000;120;40

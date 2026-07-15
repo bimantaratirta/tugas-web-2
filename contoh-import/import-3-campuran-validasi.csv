@@ -1,0 +1,8 @@
+kode_barang,nama,kategori,satuan,harga,stok,stok_minimum
+BRG-3001,Sarung Tangan Karet,Keselamatan Kerja,pasang,15000,40,15
+BRG-3002,Kacamata Safety Bening,Keselamatan Kerja,pcs,38000,22,8
+BRG-0001,Kabel LAN Duplikat,Elektronik,roll,500000,5,2
+BRG-3003,Meja Lipat Kantor,Furniture,unit,450000,4,2
+BRG-3004,Lem Kayu Fox 1kg,Bahan Bangunan,kaleng,abc,10,3
+BRG-3005,Cat Semprot Pilox,Bahan Bangunan,kaleng,35000,28,10
+BRG-3006,Amplas Halus,Bahan Bangunan,lembar,3500,150,50

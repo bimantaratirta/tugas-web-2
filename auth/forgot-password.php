@@ -46,7 +46,7 @@ require __DIR__ . '/../partials/auth-top.php';
     <label>Captcha — ketik kode pada gambar</label>
     <div class="captcha-row">
       <img src="<?= url('auth/captcha.php') ?>" alt="captcha" id="captcha-img">
-      <a href="#" data-reload-captcha title="Ganti gambar">&#8635;</a>
+      <a href="#" data-reload-captcha title="Ganti gambar">Ganti kode</a>
     </div>
     <input type="text" name="captcha" autocomplete="off" required>
     <?= err($errors, 'captcha') ?>

@@ -48,22 +48,10 @@ require __DIR__ . '/../partials/sidebar.php';
 require __DIR__ . '/../partials/topbar.php';
 ?>
 <div class="stats">
-  <div class="stat">
-    <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></div>
-    <div><div class="stat-label">Masuk Hari Ini</div><div class="stat-value"><?= format_angka($hitung['masuk_hari']) ?></div></div>
-  </div>
-  <div class="stat">
-    <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="m5 12 7 7 7-7"/></svg></div>
-    <div><div class="stat-label">Keluar Hari Ini</div><div class="stat-value"><?= format_angka($hitung['keluar_hari']) ?></div></div>
-  </div>
-  <div class="stat">
-    <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></div>
-    <div><div class="stat-label">Masuk Bulan Ini</div><div class="stat-value"><?= format_angka($hitung['masuk_bulan']) ?></div></div>
-  </div>
-  <div class="stat">
-    <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M12 14v4"/><path d="m10 16 2 2 2-2"/></svg></div>
-    <div><div class="stat-label">Keluar Bulan Ini</div><div class="stat-value"><?= format_angka($hitung['keluar_bulan']) ?></div></div>
-  </div>
+  <div class="stat"><div class="stat-label">Masuk Hari Ini</div><div class="stat-value"><?= format_angka($hitung['masuk_hari']) ?></div></div>
+  <div class="stat"><div class="stat-label">Keluar Hari Ini</div><div class="stat-value"><?= format_angka($hitung['keluar_hari']) ?></div></div>
+  <div class="stat"><div class="stat-label">Masuk Bulan Ini</div><div class="stat-value"><?= format_angka($hitung['masuk_bulan']) ?></div></div>
+  <div class="stat"><div class="stat-label">Keluar Bulan Ini</div><div class="stat-value"><?= format_angka($hitung['keluar_bulan']) ?></div></div>
 </div>
 
 <div class="card card-pad section-gap">
@@ -77,7 +65,7 @@ require __DIR__ . '/../partials/topbar.php';
       <span>Stok Menipis / Habis</span>
       <a href="<?= url('gudang/stok.php?status=menipis') ?>">Lihat semua</a>
     </div>
-    <?php if (!$menipis): ?><div class="empty">Semua stok aman ✓</div><?php endif; ?>
+    <?php if (!$menipis): ?><div class="empty">Semua stok aman.</div><?php endif; ?>
     <table class="data"><tbody>
     <?php foreach ($menipis as $b): ?>
       <tr>
