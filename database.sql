@@ -100,8 +100,8 @@ CREATE TABLE activity_log (
 ) ENGINE=InnoDB;
 
 INSERT INTO users (nama, email, password_hash, role, is_verified) VALUES
-('Administrator', '198cad@gmail.com',        '$2y$12$cPeDKNX6Kq5vAuiMs6PdEeo.UkfgD/dRO2WPFIpXLk6.egK5FwaPi',  'admin',  1),
-('Petugas Gudang', '198cad+gudang@gmail.com', '$2y$12$FizzSvwrLnYWDQKKKt6SMOGtk7PRtvabVRzGinO5Y8A4CVqbGGTmC', 'gudang', 1);
+('Administrator', 'bimantarats+admin@gmail.com',        '$2y$12$cPeDKNX6Kq5vAuiMs6PdEeo.UkfgD/dRO2WPFIpXLk6.egK5FwaPi',  'admin',  1),
+('Petugas Gudang', 'bimantarats+gudang@gmail.com', '$2y$12$FizzSvwrLnYWDQKKKt6SMOGtk7PRtvabVRzGinO5Y8A4CVqbGGTmC', 'gudang', 1);
 
 INSERT INTO kategori (nama, deskripsi) VALUES
 ('Elektronik', 'Perangkat dan komponen elektronik'),
