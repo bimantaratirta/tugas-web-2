@@ -200,7 +200,7 @@ tidak pernah menampilkan stack trace/SQL error mentah.
   kategori, ±8 supplier, ±30 barang, transaksi contoh 2 bulan. **Penting:**
   karena login memakai OTP 2FA via email sungguhan, akun demo harus memakai
   alamat email asli yang inbox-nya bisa kamu buka saat presentasi (mis.
-  `198cad@gmail.com` untuk admin + satu alamat lagi/alias `+gudang` untuk
+  `bimantarats+admin@gmail.com` untuk admin + satu alamat lagi/alias `+gudang` untuk
   pengelola gudang).
 - Checklist uji manual per indikator rubrik (login penuh dengan OTP asli,
   CRUD tiap modul, find, import file valid & rusak, report + cetak + CSV,

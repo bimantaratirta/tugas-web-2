@@ -300,7 +300,7 @@ git commit -m "feat: skeleton project, config PDO, helpers + test runner"
 - Create: `database.sql`
 
 **Interfaces:**
-- Produces: database `erp_gudang` dengan 8 tabel sesuai spec §4; akun seed `198cad@gmail.com` (admin, password `admin123`) dan `198cad+gudang@gmail.com` (gudang, password `gudang123`), keduanya `is_verified=1`.
+- Produces: database `erp_gudang` dengan 8 tabel sesuai spec §4; akun seed `bimantarats+admin@gmail.com` (admin, password `admin123`) dan `bimantarats+gudang@gmail.com` (gudang, password `gudang123`), keduanya `is_verified=1`.
 
 - [ ] **Step 1: Tulis `database.sql`**
 
@@ -411,8 +411,8 @@ CREATE TABLE activity_log (
 -- ===== SEEDER =====
 -- Hash dibuat di Step 2 (php -r) lalu ditempel menggantikan __HASH_ADMIN__ / __HASH_GUDANG__.
 INSERT INTO users (nama, email, password_hash, role, is_verified) VALUES
-('Administrator', '198cad@gmail.com',        '__HASH_ADMIN__',  'admin',  1),
-('Petugas Gudang', '198cad+gudang@gmail.com', '__HASH_GUDANG__', 'gudang', 1);
+('Administrator', 'bimantarats+admin@gmail.com',        '__HASH_ADMIN__',  'admin',  1),
+('Petugas Gudang', 'bimantarats+gudang@gmail.com', '__HASH_GUDANG__', 'gudang', 1);
 
 INSERT INTO kategori (nama, deskripsi) VALUES
 ('Elektronik', 'Perangkat dan komponen elektronik'),
@@ -1647,7 +1647,7 @@ require __DIR__ . '/../partials/auth-top.php';
 Manual di browser (`php -S localhost:8000` masih jalan):
 1. Buka `http://localhost:8000/auth/register.php` — layout split muncul rapi, captcha tampil.
 2. Isi captcha salah → error "Kode captcha salah", isian nama/email tetap terisi.
-3. Daftar dengan email asli (mis. `198cad+tes1@gmail.com`) → diarahkan ke halaman OTP, email OTP masuk inbox.
+3. Daftar dengan email asli (mis. `bimantarats+tes1@gmail.com`) → diarahkan ke halaman OTP, email OTP masuk inbox.
 4. Masukkan kode salah → error; kode benar → flash "Akun terverifikasi", diarahkan ke login.
 5. Cek DB: `mysql -u root erp_gudang -e "SELECT email,is_verified FROM users ORDER BY id DESC LIMIT 1;"` → `is_verified=1`.
 6. Ulangi daftar dengan email sama → error "Email sudah terdaftar."
@@ -1806,7 +1806,7 @@ curl -s -o /dev/null -w '%{http_code}\n' -b "PHPSESSID=$SID" http://localhost:80
 curl -s -o /dev/null -w '%{http_code}\n' -b "PHPSESSID=$SID" http://localhost:8000/gudang/dashboard.php  # 403
 ```
 
-Manual di browser: login `198cad@gmail.com` / `admin123` + captcha → email OTP masuk → verifikasi → masuk dashboard admin, topbar menampilkan nama & role. Salah password 5× → pesan akun terkunci. Tombol Keluar → kembali ke login dengan toast.
+Manual di browser: login `bimantarats+admin@gmail.com` / `admin123` + captcha → email OTP masuk → verifikasi → masuk dashboard admin, topbar menampilkan nama & role. Salah password 5× → pesan akun terkunci. Tombol Keluar → kembali ke login dengan toast.
 
 - [ ] **Step 5: Commit**
 
@@ -3581,10 +3581,10 @@ import `database.sql` via phpMyAdmin, ubah `BASE_URL` menjadi
 ## Akun demo
 | Role | Email | Password |
 |---|---|---|
-| Administrator | 198cad@gmail.com | admin123 |
-| Pengelola Gudang | 198cad+gudang@gmail.com | gudang123 |
+| Administrator | bimantarats+admin@gmail.com | admin123 |
+| Pengelola Gudang | bimantarats+gudang@gmail.com | gudang123 |
 
-Kedua email bermuara ke inbox 198cad@gmail.com (alias `+`), jadi semua OTP
+Kedua email bermuara ke inbox bimantarats@gmail.com (alias `+`), jadi semua OTP
 bisa dibuka dari satu inbox saat demo.
 
 ## Strategi hari demo (WAJIB — login bergantung email)
