@@ -47,3 +47,12 @@ function captcha_check(string $input): bool
     unset($_SESSION['captcha_text']);
     return $expected !== '' && strtoupper(trim($input)) === $expected;
 }
+
+function mask_email(string $email): string
+{
+    [$local, $domain] = explode('@', $email, 2) + ['', ''];
+    $keep = min(2, strlen($local));
+    return substr($local, 0, $keep)
+        . str_repeat('•', max(3, strlen($local) - $keep))
+        . '@' . $domain;
+}
