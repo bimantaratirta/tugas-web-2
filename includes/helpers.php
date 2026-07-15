@@ -56,3 +56,10 @@ function mask_email(string $email): string
         . str_repeat('•', max(3, strlen($local) - $keep))
         . '@' . $domain;
 }
+
+function stok_badge(int $stok, int $min): string
+{
+    if ($stok <= 0)    return '<span class="badge badge-red">Habis</span>';
+    if ($stok <= $min) return '<span class="badge badge-amber">Menipis</span>';
+    return '<span class="badge badge-green">Aman</span>';
+}
